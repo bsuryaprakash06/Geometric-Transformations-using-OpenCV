@@ -19,6 +19,64 @@ Geometric transformations are executed using 2D affine mapping and direct spatia
 - **Image Rotation**: Rotates the image about its center coordinates $(W/2, H/2)$ by an angle $\theta = 45^\circ$ using a matrix generated via `cv2.getRotationMatrix2D(center, angle, scale)` and mapped with `cv2.warpAffine`.
 - **Image Cropping**: Isolates a rectangular region of interest (ROI) of dimensions $150 \times 200$ pixels using NumPy multi-dimensional array slicing `image[y:y+h, x:x+w]`.
 
+## Advanced Techniques
+
+In addition to the fundamental transformations above, the module (`src/transformations.py`) and updated notebook (`Image-Translation.ipynb`) include:
+
+| Technique | Function | OpenCV API | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Lossless Rotation** | `rotate_bound` | `cv2.getRotationMatrix2D` + `cv2.warpAffine` | Expands canvas bounding box to prevent corner clipping |
+| **3-Point Affine Warp** | `affine_transform_3pt` | `cv2.getAffineTransform` + `cv2.warpAffine` | Maps three point pairs while preserving parallel lines |
+| **4-Point Perspective (Homography)** | `perspective_transform` | `cv2.getPerspectiveTransform` + `cv2.warpPerspective` | Projective warp for tilt and viewpoint correction |
+| **Interpolation Comparison** | `compare_interpolations` | `cv2.resize` (`INTER_NEAREST`, `LINEAR`, `CUBIC`, `LANCZOS4`) | Evaluates sharpness vs aliasing when scaling |
+| **Radial Distortion Remapping** | `apply_radial_distortion` | `cv2.remap` | Simulates barrel (`k1 > 0`) and pincushion (`k1 < 0`) lens distortion |
+
+## Project Structure
+
+```text
+Geometric-Transformations-using-OpenCV/
+├── src/
+│   ├── __init__.py
+│   ├── transformations.py       # Basic & advanced geometric transformation helpers
+│   └── cli.py                   # Command-line runner for all transformations
+├── tests/
+│   ├── __init__.py
+│   └── test_transformations.py  # Unit tests covering basic, advanced, and CLI workflows
+├── Image-Translation.ipynb      # Notebook with basic and advanced techniques + outputs
+├── Kia.jpg                      # Sample input image
+├── pytest.ini
+├── requirements.txt
+├── LICENSE
+└── README.md
+```
+
+## Setup and Usage
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run all transformations via the CLI:
+
+```bash
+python -m src.cli --input Kia.jpg --op all --angle 45 --output-dir output
+```
+
+Run a single advanced transformation (e.g., 4-point perspective warp or radial distortion):
+
+```bash
+python -m src.cli --input Kia.jpg --op perspective --output-dir output
+python -m src.cli --input Kia.jpg --op distortion --output-dir output
+```
+
+## Running Tests
+
+```bash
+python -m pytest -v
+```
+
 ## Results
 The transformations were executed on an input color image (`Kia.jpg`, dimensions $400 \times 600 \times 3$ pixels) and visualized with Matplotlib:
 
@@ -33,3 +91,7 @@ The transformations were executed on an input color image (`Kia.jpg`, dimensions
 - OpenCV Documentation: Geometric Transformations of Images (`cv2.warpAffine`, `cv2.getRotationMatrix2D`, `cv2.resize`, `cv2.flip`). https://docs.opencv.org/
 - Gonzalez, R. C., & Woods, R. E. (2018). *Digital Image Processing* (4th ed.). Pearson.
 - Szeliski, R. (2022). *Computer Vision: Algorithms and Applications* (2nd ed.). Springer.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
